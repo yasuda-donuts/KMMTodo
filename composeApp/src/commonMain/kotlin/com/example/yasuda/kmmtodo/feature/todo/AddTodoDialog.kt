@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -33,8 +36,8 @@ fun AddTodoDialog(
             modifier = Modifier.fillMaxWidth()
         ) {
             AddTodoContent(
-                onAddTodo = { title, content ->
-                    onAddTodo(title, content)
+                onAddTodo = { title, description ->
+                    onAddTodo(title, description)
                     onDismissRequest()
                 },
                 onCancel = onDismissRequest
@@ -49,6 +52,7 @@ fun AddTodoContent(
     onCancel: () -> Unit = { }
 ) {
     var title by remember { mutableStateOf("") }
+    var isTitleEmpty by remember { mutableStateOf(false) }
     var description by remember { mutableStateOf("") }
 
     Column(
@@ -66,9 +70,22 @@ fun AddTodoContent(
         )
         OutlinedTextField(
             value = title,
-            onValueChange = { title = it },
+            onValueChange = {
+                if (isTitleEmpty && it.isNotBlank()) isTitleEmpty = false
+                title = it
+            },
+            isError = isTitleEmpty,
             singleLine = true,
-            label = { Text("Title") }
+            label = { Text("Title") },
+            trailingIcon = {
+                if (isTitleEmpty) {
+                    Icon(
+                        imageVector = Icons.Default.Error,
+                        contentDescription = "error",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
         )
         OutlinedTextField(
             value = description,
@@ -89,6 +106,10 @@ fun AddTodoContent(
             }
             TextButton(
                 onClick = {
+                    if (title.isBlank()) {
+                        isTitleEmpty = true
+                        return@TextButton
+                    }
                     onAddTodo(title, description)
                 },
                 modifier = Modifier.padding(8.dp),

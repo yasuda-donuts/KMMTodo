@@ -80,11 +80,15 @@ fun TodoScreenContent(
     onToggleDone: (Todo, Boolean) -> Unit = { _, _ -> },
 ) {
     Box(modifier = Modifier.safeContentPadding()) {
-        TodoItems(
-            todos = uiState.todos,
-            onToggleDone = onToggleDone,
-            onDeleteTodo = onDeleteTodo
-        )
+        if (uiState.todos.isEmpty()) {
+            Empty()
+        } else {
+            TodoItems(
+                todos = uiState.todos,
+                onToggleDone = onToggleDone,
+                onDeleteTodo = onDeleteTodo
+            )
+        }
         FloatingActionButton(
             onClick = onClickAddButton,
             modifier = Modifier.align(Alignment.BottomEnd)
@@ -117,6 +121,19 @@ fun TodoItems(
             )
         }
     }
+}
+
+@Composable
+fun Empty() {
+    Text(
+        text = "No todos available. Click the + button to add a new todo.",
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier
+            .fillMaxSize()
+            .wrapContentSize(Alignment.Center)
+            .padding(16.dp)
+    )
 }
 
 @Composable
@@ -177,7 +194,10 @@ fun TodoItem(
                 onCheckedChange = { isChecked -> onToggleDone(todo, isChecked) },
                 modifier = Modifier.padding(end = 16.dp)
             )
-            Column {
+            Column(
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.Start,
+            ) {
                 Text(
                     text = buildAnnotatedString {
                         withStyle(
@@ -189,17 +209,19 @@ fun TodoItem(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
-                Text(
-                    text = buildAnnotatedString {
-                        withStyle(
-                            style = SpanStyle(textDecoration = if (todo.isDone) TextDecoration.LineThrough else TextDecoration.None)
-                        ) {
-                            append(todo.title)
-                        }
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
+                if (todo.description.isNotBlank()) {
+                    Text(
+                        text = buildAnnotatedString {
+                            withStyle(
+                                style = SpanStyle(textDecoration = if (todo.isDone) TextDecoration.LineThrough else TextDecoration.None)
+                            ) {
+                                append(todo.description)
+                            }
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
             }
         }
     }
