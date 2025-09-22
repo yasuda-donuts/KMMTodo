@@ -32,6 +32,8 @@ Android と iOS 向けのシンプルな Kotlin Multiplatform (KMP) プロジェ
 *   Android Studio の実行構成から `composeApp` (または該当するAndroidアプリケーションモジュール名) を選択
 *   エミュレータまたは実機で実行
 
+<img src="/screenshots/androidAppScreenshot.png" alt="Android App Screenshot" width="300"/>
+
 ### iOS アプリケーション
 
 *   **Android Studioから実行**: Android Studio の実行構成から `iosApp` (または該当するiOSアプリケーションターゲット名) を選択し、iOSシミュレータまたは実機で実行。
@@ -39,3 +41,5 @@ Android と iOS 向けのシンプルな Kotlin Multiplatform (KMP) プロジェ
     *   ターミナルで `iosApp` ディレクトリに移動し、必要に応じて `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode` を実行してフレームワークをビルド。
     *   `iosApp` ディレクトリ内の `.xcodeproj` または `.xcworkspace` ファイルを Xcode で開く
     *   Xcode でビルドし、シミュレータまたは実機で実行
+
+<img src="/screenshots/iosAppScreenshot.png" alt="iOS App Screenshot" width="300"/>
