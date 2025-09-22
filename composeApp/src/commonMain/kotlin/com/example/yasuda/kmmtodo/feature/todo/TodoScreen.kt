@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +80,11 @@ fun TodoScreenContent(
     onDeleteTodo: (Todo) -> Unit = {},
     onToggleDone: (Todo, Boolean) -> Unit = { _, _ -> },
 ) {
-    Box(modifier = Modifier.safeContentPadding()) {
+    Box(
+        modifier = Modifier
+        .background(color = MaterialTheme.colorScheme.background)
+        .safeContentPadding()
+    ) {
         if (uiState.todos.isEmpty()) {
             Empty()
         } else {
@@ -91,6 +96,8 @@ fun TodoScreenContent(
         }
         FloatingActionButton(
             onClick = onClickAddButton,
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.align(Alignment.BottomEnd)
         ) {
             Icon(Icons.Filled.Add, null)
@@ -105,9 +112,7 @@ fun TodoItems(
     onDeleteTodo: (Todo) -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize(),
         state = rememberLazyListState(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -181,16 +186,14 @@ fun TodoItem(
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.background(
-                    color = if(todo.isDone) MaterialTheme.colorScheme.inversePrimary else MaterialTheme.colorScheme.primary,
-                    shape = MaterialTheme.shapes.medium
-                )
+            modifier = Modifier.todoItemBackground(todo.isDone)
                 .fillMaxWidth()
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(
                 checked = todo.isDone,
+                colors = CheckboxDefaults.colors(),
                 onCheckedChange = { isChecked -> onToggleDone(todo, isChecked) },
                 modifier = Modifier.padding(end = 16.dp)
             )
@@ -207,7 +210,7 @@ fun TodoItem(
                         }
                     },
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
                 if (todo.description.isNotBlank()) {
                     Text(
@@ -219,12 +222,25 @@ fun TodoItem(
                             }
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+fun Modifier.todoItemBackground(isDone: Boolean) = this then if (isDone) {
+    this.background(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = MaterialTheme.shapes.medium
+    )
+} else {
+    this.background(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = MaterialTheme.shapes.medium
+    )
 }
 
 class TodoItemProvider : PreviewParameterProvider<Todo> {
