@@ -1,35 +1,41 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# KMMTodo
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## 目的
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+Android と iOS 向けのシンプルな Kotlin Multiplatform (KMP) プロジェクト
+主な目的は、Room を用いた共通のデータベース実装と、Compose Multiplatform を用いた共通のUI実装の簡単なサンプル
 
-### Build and Run Android Application
+## 技術スタック (想定)
 
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
+*   **Kotlin Multiplatform (KMP)**: Android と iOS 間でのコード共有
+*   **Kotlin**: 略
+*   **Compose Multiplatform**: Android と iOS で共有されるUIの構築
+*   **Room**: 共通データベースソリューション (KMP対応版)
 
-### Build and Run iOS Application
+## プロジェクト構成
 
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+*   `composeApp/`: 共通ロジックと共通UIを含む Kotlin Multiplatform モジュール
+    *   `commonMain/`: 全プラットフォームで共有されるコード (UI、Roomエンティティ、DAO、リポジトリなど)
+    *   `androidMain/`: Android 固有のコード (RoomデータベースのAndroid向けセットアップ、Activityなど)
+    *   `iosMain/`: iOS 固有のコード (RoomデータベースのiOS向けセットアップ、ViewControllerなど)
+*   `iosApp/`: iOS アプリケーションの Xcode プロジェクト (主に `composeApp` をホスト)
 
----
+## セットアップと実行
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+1.  **リポジトリをクローン**: `git clone https://github.com/yasuda-donuts/KMMTodo.git`
+2.  **Android Studioで開く**: プロジェクトのルートディレクトリを Android Studio で開く
+3.  **必要なプラグインの確認**: Kotlin Multiplatform Mobile プラグインなどが正しくインストールされていることを確認
+4.  **Gradle Sync**: プロジェクトを開いた後、Gradle の同期を行う
+
+### Android アプリケーション
+
+*   Android Studio の実行構成から `composeApp` (または該当するAndroidアプリケーションモジュール名) を選択
+*   エミュレータまたは実機で実行
+
+### iOS アプリケーション
+
+*   **Android Studioから実行**: Android Studio の実行構成から `iosApp` (または該当するiOSアプリケーションターゲット名) を選択し、iOSシミュレータまたは実機で実行。
+*   **Xcodeから実行 (代替またはデバッグ時)**:
+    *   ターミナルで `iosApp` ディレクトリに移動し、必要に応じて `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode` を実行してフレームワークをビルド。
+    *   `iosApp` ディレクトリ内の `.xcodeproj` または `.xcworkspace` ファイルを Xcode で開く
+    *   Xcode でビルドし、シミュレータまたは実機で実行
