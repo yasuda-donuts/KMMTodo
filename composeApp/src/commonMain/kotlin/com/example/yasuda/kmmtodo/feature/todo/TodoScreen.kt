@@ -172,10 +172,10 @@ fun TodoItem(
                         contentDescription = "Remove item",
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(color = Color.Red, shape = MaterialTheme.shapes.medium)
+                            .background(color = MaterialTheme.colorScheme.error, shape = MaterialTheme.shapes.medium)
                             .wrapContentSize(Alignment.CenterEnd)
                             .padding(12.dp),
-                        tint = Color.White
+                        tint = MaterialTheme.colorScheme.onError,
                     )
                 }
                 else -> {}
