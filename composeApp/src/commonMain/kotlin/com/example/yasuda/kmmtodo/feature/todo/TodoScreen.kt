@@ -1,23 +1,49 @@
 package com.example.yasuda.kmmtodo.feature.todo
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.yasuda.kmmtodo.model.Todo
-import kotlin.random.Random
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.jetbrains.compose.ui.tooling.preview.PreviewParameter
+import org.jetbrains.compose.ui.tooling.preview.PreviewParameterProvider
 import kotlin.time.ExperimentalTime
 
 @Composable
@@ -25,31 +51,45 @@ fun TodoScreen(
     viewModel: TodoViewModel = viewModel(factory = todoViewModelFactory),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var showDialog by remember { mutableStateOf(false) }
+
     TodoScreenContent(
         uiState = uiState,
-        onAddTodo = viewModel::addTodo,
+        onClickAddButton = { showDialog = true },
         onDeleteTodo = viewModel::deleteTodo,
-        onCompleteTodo = viewModel::completeTodo,
+        onToggleDone = viewModel::onToggleDone,
     )
+
+    if (showDialog) {
+        AddTodoDialog(
+            onAddTodo = { title, description ->
+                viewModel.addTodo(title, description)
+                showDialog = false
+            },
+            onDismissRequest = { showDialog = false }
+        )
+    }
 }
 
 @OptIn(ExperimentalTime::class)
 @Composable
 fun TodoScreenContent(
     uiState: TodoUiState,
-    onAddTodo: (String, String, Long) -> Unit = { _, _, _ -> },
+    onClickAddButton: () -> Unit = {},
     onDeleteTodo: (Todo) -> Unit = {},
-    onCompleteTodo: (Todo, Boolean) -> Unit = { _, _ -> },
+    onToggleDone: (Todo, Boolean) -> Unit = { _, _ -> },
 ) {
-    Box(modifier = Modifier) {
-        TodoItems(todos = uiState.todos)
+    Box(modifier = Modifier.safeContentPadding()) {
+        TodoItems(
+            todos = uiState.todos,
+            onToggleDone = onToggleDone,
+            onDeleteTodo = onDeleteTodo
+        )
         FloatingActionButton(
-            onClick = { onAddTodo("New Todo ${Random.nextLong()}", "Description", Clock.System.now().toEpochMilliseconds() + 3.days.inWholeMilliseconds) },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .safeContentPadding()
+            onClick = onClickAddButton,
+            modifier = Modifier.align(Alignment.BottomEnd)
         ) {
-            Text("+")
+            Icon(Icons.Filled.Add, null)
         }
     }
 }
@@ -57,17 +97,24 @@ fun TodoScreenContent(
 @Composable
 fun TodoItems(
     todos: List<Todo>,
+    onToggleDone: (Todo, Boolean) -> Unit,
+    onDeleteTodo: (Todo) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeContentPadding(),
+            .background(MaterialTheme.colorScheme.background),
+        state = rememberLazyListState(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        items(todos.size) { index ->
-            val todo = todos[index]
-            TodoItem(todo)
+        items(todos, key = { it.id }) { todo ->
+            TodoItem(
+                todo = todo,
+                modifier = Modifier.animateItem(),
+                onToggleDone = onToggleDone,
+                onDeleteTodo = onDeleteTodo
+            )
         }
     }
 }
@@ -75,10 +122,111 @@ fun TodoItems(
 @Composable
 fun TodoItem(
     todo: Todo,
+    modifier: Modifier = Modifier,
+    onToggleDone: (Todo, Boolean) -> Unit = { _, _ -> },
+    onDeleteTodo: (Todo) -> Unit = {},
 ) {
-    Text(
-        text = todo.title,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onBackground,
+    val swipeToDismissBoxState = rememberSwipeToDismissBoxState(
+        initialValue = SwipeToDismissBoxValue.Settled,
+        positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold,
+        confirmValueChange = {
+            return@rememberSwipeToDismissBoxState when (it) {
+                SwipeToDismissBoxValue.EndToStart -> {
+                    onDeleteTodo(todo)
+                    true
+                }
+                else -> false
+            }
+        }
     )
+
+    SwipeToDismissBox(
+        state = swipeToDismissBoxState,
+        backgroundContent = {
+            when (swipeToDismissBoxState.dismissDirection) {
+                SwipeToDismissBoxValue.EndToStart -> {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Remove item",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(color = Color.Red, shape = MaterialTheme.shapes.medium)
+                            .wrapContentSize(Alignment.CenterEnd)
+                            .padding(12.dp),
+                        tint = Color.White
+                    )
+                }
+                else -> {}
+            }
+        },
+        enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = true,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.background(
+                    color = if(todo.isDone) MaterialTheme.colorScheme.inversePrimary else MaterialTheme.colorScheme.primary,
+                    shape = MaterialTheme.shapes.medium
+                )
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(
+                checked = todo.isDone,
+                onCheckedChange = { isChecked -> onToggleDone(todo, isChecked) },
+                modifier = Modifier.padding(end = 16.dp)
+            )
+            Column {
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(
+                            style = SpanStyle(textDecoration = if (todo.isDone) TextDecoration.LineThrough else TextDecoration.None)
+                        ) {
+                            append(todo.title)
+                        }
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(
+                            style = SpanStyle(textDecoration = if (todo.isDone) TextDecoration.LineThrough else TextDecoration.None)
+                        ) {
+                            append(todo.title)
+                        }
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+        }
+    }
+}
+
+class TodoItemProvider : PreviewParameterProvider<Todo> {
+    override val values: Sequence<Todo>
+        get() = sequenceOf(
+            Todo(
+                id = 1,
+                title = "Sample Todo 1",
+                description = "This is a sample todo item.",
+                isDone = false,
+            ),
+            Todo(
+                id = 2,
+                title = "Sample Todo 2",
+                description = "This is another sample todo item.",
+                isDone = true,
+            ),
+        )
+}
+
+@Preview
+@Composable
+fun TodoItemPreview(
+    @PreviewParameter(TodoItemProvider ::class) todo: Todo
+) {
+    TodoItem(todo = todo)
 }

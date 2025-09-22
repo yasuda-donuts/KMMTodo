@@ -10,9 +10,9 @@ import kotlin.time.ExperimentalTime
 
 interface TodoRepository {
     suspend fun getTodos(): Flow<List<Todo>>
-    suspend fun addTodo(title: String, description: String, dueDate: Long)
+    suspend fun addTodo(title: String, description: String)
     suspend fun deleteTodo(todo: Todo)
-    suspend fun completeTodo(todo: Todo, isCompleted: Boolean)
+    suspend fun toggleDone(todo: Todo, isDone: Boolean)
 }
 
 @OptIn(ExperimentalTime::class)
@@ -25,13 +25,12 @@ class OfflineTodoRepository(
         }
     }
 
-    override suspend fun addTodo(title: String, description: String, dueDate: Long) {
+    override suspend fun addTodo(title: String, description: String) {
         val currentTime = Clock.System.now().toEpochMilliseconds()
         val todo = Todo(
             title = title,
             description = description,
-            isCompleted = false,
-            dueDate = dueDate,
+            isDone = false,
             createdAt = currentTime,
             updatedAt = currentTime
         )
@@ -42,10 +41,10 @@ class OfflineTodoRepository(
         todoDao.delete(todo.asEntity())
     }
 
-    override suspend fun completeTodo(todo: Todo, isCompleted: Boolean) {
+    override suspend fun toggleDone(todo: Todo, isDone: Boolean) {
         val currentTime = Clock.System.now().toEpochMilliseconds()
         val entity = todo.asEntity().copy(
-            isCompleted = isCompleted,
+            isDone = isDone,
             updatedAt = currentTime
         )
         todoDao.update(entity)
@@ -57,7 +56,7 @@ private fun TodoEntity.asExternalModel(): Todo {
         id = this.id,
         title = this.title,
         description = this.description,
-        isCompleted = this.isCompleted,
+        isDone = this.isDone,
         dueDate = this.dueDate,
         createdAt = this.createdAt,
         updatedAt = this.updatedAt
@@ -66,9 +65,10 @@ private fun TodoEntity.asExternalModel(): Todo {
 
 private fun Todo.asEntity(): TodoEntity {
     return TodoEntity(
+        id = this.id,
         title = this.title,
         description = this.description,
-        isCompleted = this.isCompleted,
+        isDone = this.isDone,
         dueDate = this.dueDate,
         createdAt = this.createdAt,
         updatedAt = this.updatedAt

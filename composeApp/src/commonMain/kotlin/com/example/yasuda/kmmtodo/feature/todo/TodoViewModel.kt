@@ -25,9 +25,9 @@ class TodoViewModel(
         }
     }
 
-    fun addTodo(title: String, description: String, dueDate: Long) {
+    fun addTodo(title: String, description: String) {
         viewModelScope.launch {
-            repository.addTodo(title, description, dueDate)
+            repository.addTodo(title, description)
         }
     }
 
@@ -37,9 +37,9 @@ class TodoViewModel(
         }
     }
 
-    fun completeTodo(todo: Todo, isCompleted: Boolean) {
+    fun onToggleDone(todo: Todo, isDone: Boolean) {
         viewModelScope.launch {
-            repository.completeTodo(todo, isCompleted)
+            repository.toggleDone(todo, isDone)
         }
     }
 }
